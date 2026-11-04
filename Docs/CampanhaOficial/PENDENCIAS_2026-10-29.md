@@ -1,5 +1,7 @@
 # Pendências adicionais — 29/10/2026
 
+> Atualização de auditoria em 04/11/2026: o workspace evoluiu para `main c78e255`, com versão oficial 0.6.0 e 15 WAVs de narração integrados posteriormente. Boss/hurtbox e QA final da cutscene continuam sem validação concluída localizada. Não repetir a premissa histórica de zero áudios. O limite semanal tem apenas 5% restante; nenhum lote pesado foi iniciado. Retomada da mesma automação em 09/11 às 10:45:37 (Brasília), após reset semanal real + 1 minuto. Detalhes e próximos passos em `output/toro-casa-2026-10-29/RETOMADA.md`, na branch documental `codex/retomada-boss-2026-11-04`. Nenhum jogo, teste Unity, build ou ZIP foi alterado/gerado nesta auditoria.
+
 Pedidos recebidos após a entrega e conferência da build 0.5.3-beta. Retomada automática iniciada em29/10 após confirmar a renovação real (0% usado). Baseline Git `f73cae2`; alterações anteriores preservadas.
 
 | Item | Estado atual | Evidência disponível |
