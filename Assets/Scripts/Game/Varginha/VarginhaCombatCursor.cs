@@ -58,13 +58,25 @@ namespace Game.Varginha
             }
 
             var mouse = Mouse.current;
-            if (mouse == null && !VarginhaInputActions.UsingGamepad) return;
+            bool touchMode = VarginhaTouchInputState.IsTouchActive;
+            if (mouse == null && !VarginhaInputActions.UsingGamepad && !touchMode) return;
 
-            Vector2 mouseScreen = mouse?.position.ReadValue()??Vector2.zero;
-            if(VarginhaInputActions.UsingGamepad)
+            Vector2 mouseScreen = mouse?.position.ReadValue() ?? Vector2.zero;
+            if (VarginhaInputActions.UsingGamepad || touchMode)
             {
-                var actor=Object.FindAnyObjectByType<EdelzioTopDownController>();
-                if(actor!=null){var aim=VarginhaInputActions.Aim;WorldAimPosition=(Vector2)actor.transform.position+(aim.sqrMagnitude>.01f?aim.normalized:actor.FacingDirection)*3;}
+                if (touchMode && VarginhaTouchInputState.WorldAimOverride.HasValue)
+                {
+                    WorldAimPosition = VarginhaTouchInputState.WorldAimOverride.Value;
+                }
+                else
+                {
+                    var actor = EdelzioTopDownController.Instance ?? Object.FindAnyObjectByType<EdelzioTopDownController>();
+                    if (actor != null)
+                    {
+                        var aim = VarginhaInputActions.Aim;
+                        WorldAimPosition = (Vector2)actor.transform.position + (aim.sqrMagnitude > .01f ? aim.normalized : actor.FacingDirection) * 3f;
+                    }
+                }
             }
             else if (_mainCamera != null)
             {
@@ -90,6 +102,12 @@ namespace Game.Varginha
             VarginhaCombatTarget target = DetectTargetAtAim(WorldAimPosition);
             CurrentTarget = target;
             bool targetAcquired = target != null && !target.IsDead;
+
+            if (touchMode)
+            {
+                if (_cursorActive) RestoreSystemCursor();
+                return;
+            }
 
             if (!_cursorActive || targetAcquired != _isLockOn)
             {

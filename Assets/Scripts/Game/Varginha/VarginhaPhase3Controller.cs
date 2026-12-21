@@ -151,8 +151,10 @@ namespace Game.Varginha
             if (_phaseFinished || _player == null || _player.IsInputLocked || Time.timeScale <= 0f || VarginhaGameHUD.Instance?.IsDialogueOpen == true) return;
 
             var mouse = Mouse.current;
-            Vector2? aim = mouse != null && VarginhaInputBindings.GetMouseButton(VarginhaInputAction.AllyCommand) >= 0
-                && Camera.main != null ? (Vector2)Camera.main.ScreenToWorldPoint(mouse.position.ReadValue()) : (Vector2?)null;
+            Vector2? aim = VarginhaTouchInputState.IsTouchActive
+                ? VarginhaTouchInputState.WorldAimOverride
+                : mouse != null && VarginhaInputBindings.GetMouseButton(VarginhaInputAction.AllyCommand) >= 0
+                    && Camera.main != null ? (Vector2)Camera.main.ScreenToWorldPoint(mouse.position.ReadValue()) : (Vector2?)null;
             if (_squad != null && _squad.TryInvokeAttack(aim))
             {
                 string student = _squad.LastInvokedStudentName ?? "um aluno";

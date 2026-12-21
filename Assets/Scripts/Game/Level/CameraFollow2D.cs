@@ -87,12 +87,19 @@ namespace Game.Level
 
             if (target.GetComponent<Game.Varginha.EdelzioTopDownController>() != null)
             {
-                // Reserve a strip for the inventory so it never covers the playable world.
+                // Em modo mobile/touch HUD, evita recortar o viewport inferior para preservar o FOV em telas 19.5:9 e 20:9.
                 var camera = GetComponent<Camera>();
                 if (camera != null)
                 {
-                    float bottom = Mathf.Clamp01(Game.Varginha.VarginhaGameHUD.GameplayBottomInset / Mathf.Max(1, Screen.height));
-                    camera.rect = new Rect(0, bottom, 1, 1 - bottom);
+                    if (Application.isMobilePlatform || Game.Varginha.VarginhaTouchInputState.IsTouchHudVisible)
+                    {
+                        camera.rect = new Rect(0f, 0f, 1f, 1f);
+                    }
+                    else
+                    {
+                        float bottom = Mathf.Clamp01(Game.Varginha.VarginhaGameHUD.GameplayBottomInset / Mathf.Max(1, Screen.height));
+                        camera.rect = new Rect(0, bottom, 1, 1 - bottom);
+                    }
                 }
             }
             FitViewport();

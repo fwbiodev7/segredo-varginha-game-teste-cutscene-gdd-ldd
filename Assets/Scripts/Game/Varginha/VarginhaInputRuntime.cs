@@ -14,14 +14,14 @@ namespace Game.Varginha
         public static bool UsingGamepad { get; private set; }
         public const float Deadzone = .20f;
         public static InputActionAsset Asset { get { Ensure(); return _asset; } }
-        public static Vector2 Move => Gameplay("Move").ReadValue<Vector2>();
-        public static Vector2 Aim => Gameplay("Aim").ReadValue<Vector2>();
-        public static bool CarPressed => Gameplay("CarInteract").WasPressedThisFrame();
-        public static bool JournalPressed => Gameplay("Journal").WasPressedThisFrame();
-        public static bool InventoryPressed => Gameplay("Inventory").WasPressedThisFrame();
-        public static bool FlashlightPressed => Gameplay("Flashlight").WasPressedThisFrame();
-        public static bool PausePressed => Gameplay("Pause").WasPressedThisFrame();
-        public static bool CancelPressed => UI("Cancel").WasPressedThisFrame();
+        public static Vector2 Move => VarginhaTouchInputState.Move.sqrMagnitude > .0001f ? VarginhaTouchInputState.Move : Gameplay("Move").ReadValue<Vector2>();
+        public static Vector2 Aim => VarginhaTouchInputState.Aim.sqrMagnitude > .0001f ? VarginhaTouchInputState.Aim : Gameplay("Aim").ReadValue<Vector2>();
+        public static bool CarPressed => Gameplay("CarInteract").WasPressedThisFrame() || VarginhaTouchInputState.CarPressed;
+        public static bool JournalPressed => Gameplay("Journal").WasPressedThisFrame() || VarginhaTouchInputState.JournalPressed;
+        public static bool InventoryPressed => Gameplay("Inventory").WasPressedThisFrame() || VarginhaTouchInputState.InventoryPressed;
+        public static bool FlashlightPressed => Gameplay("Flashlight").WasPressedThisFrame() || VarginhaTouchInputState.FlashlightPressed;
+        public static bool PausePressed => Gameplay("Pause").WasPressedThisFrame() || VarginhaTouchInputState.PausePressed;
+        public static bool CancelPressed => UI("Cancel").WasPressedThisFrame() || VarginhaTouchInputState.CancelPressed;
         public static string InteractLabel => UsingGamepad ? VarginhaGamepadBindings.Label("Interact") : VarginhaInputBindings.DisplayName(VarginhaInputAction.Interact, false);
         public static string CarLabel => UsingGamepad ? VarginhaGamepadBindings.Label("Interact") : "W";
         public static string CancelLabel => UsingGamepad ? "B" : "ESC";
@@ -57,10 +57,11 @@ namespace Game.Varginha
         private static void Reset()
         {
             Dispose(); UsingGamepad = false;
+            VarginhaTouchInputState.Reset();
             InputSystem.onDeviceChange -= DeviceChanged; InputSystem.onDeviceChange += DeviceChanged;
         }
         public static void Rebuild() { if (_asset != null && !_building) { Dispose(); Ensure(); } }
-        public static void Shutdown() { VarginhaGamepadBindings.Reset(); VarginhaRumble.Stop(); Dispose(); }
+        public static void Shutdown() { VarginhaGamepadBindings.Reset(); VarginhaRumble.Stop(); VarginhaTouchInputState.Reset(); Dispose(); }
         private static void Dispose()
         {
             if (_asset == null) return;
@@ -117,6 +118,10 @@ namespace Game.Varginha
         {
             if (context.action.expectedControlType == "Vector2" && context.ReadValue<Vector2>().sqrMagnitude < .0001f) return;
             UsingGamepad = context.control.device is Gamepad;
+            if (context.control.device is Keyboard || context.control.device is Mouse || context.control.device is Gamepad)
+            {
+                VarginhaTouchInputState.NotifyNonTouchDeviceUsed();
+            }
         }
         private static void DeviceChanged(InputDevice device, InputDeviceChange change)
         {
