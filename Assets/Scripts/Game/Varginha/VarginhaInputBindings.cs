@@ -85,6 +85,7 @@ namespace Game.Varginha
         public static bool IsPressed(VarginhaInputAction action)
         {
             EnsureLoaded();
+            if (VarginhaTouchInputState.IsActionPressed(action)) return true;
             if (VarginhaInputActions.Button(action).IsPressed()) return true;
             var keyboard = Keyboard.current;
             if (keyboard != null && GetKeyboard(action) != Key.None && keyboard[GetKeyboard(action)].isPressed)
@@ -96,6 +97,7 @@ namespace Game.Varginha
         public static bool WasPressedThisFrame(VarginhaInputAction action)
         {
             EnsureLoaded();
+            if (VarginhaTouchInputState.WasActionPressedThisFrame(action)) return true;
             if (VarginhaInputActions.Button(action).WasPressedThisFrame()) return true;
             var keyboard = Keyboard.current;
             if (keyboard != null && GetKeyboard(action) != Key.None && keyboard[GetKeyboard(action)].wasPressedThisFrame)

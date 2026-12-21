@@ -95,10 +95,27 @@ namespace Game.Varginha
         private readonly float[] _hotbarCollectedAt = new float[6];
         private static readonly string[] HotbarNames = { "MOCHILA", "CHAVE DO FUSCA", "CADERNO DE 1996", "NOTEBOOK", "DOCUMENTO DE 1898", "LANTERNA" };
         private int _selectedSlot;
+        public int SelectedSlot => _selectedSlot;
         private float HotbarSlotSize => Mathf.Clamp((Screen.width - 44f) / 6f, 28f, 48f);
         private float HotbarHeight => HotbarSlotSize + (Screen.height < 420f ? 38f : 46f);
         public static float GameplayBottomInset => Instance != null && !Instance.CampaignInventoryOnly && Instance.IsGameplayVisible
+            && !VarginhaTouchInputState.IsTouchHudVisible
             ? Instance.HotbarHeight + 16f : 0f;
+
+        public void SelectHotbarSlot(int slot, bool activate = true)
+        {
+            if (slot < 0 || slot >= 6) return;
+            _selectedSlot = slot;
+            if (!activate) return;
+            if (_edelzio == null) _edelzio = Object.FindAnyObjectByType<EdelzioTopDownController>();
+            if (_edelzio == null) return;
+            if (slot == 0) OpenBackpack();
+            else if (slot == 5 && _edelzio.HasFlashlight && _edelzio.IsFlashlightEquippedInHotbar)
+            {
+                _edelzio.ToggleFlashlight();
+            }
+            _blockInputThroughFrame = Time.frameCount + 1;
+        }
 
         public void TogglePause()
         {
@@ -498,6 +515,7 @@ namespace Game.Varginha
 
         private void DrawInventoryBar()
         {
+            if (VarginhaTouchInputState.IsTouchHudVisible) return;
             if (_edelzio == null || _isVictoryOpen || _edelzio.CurrentSanity <= 0 || Time.timeScale == 0f) return;
             DrawHudBlock(new Rect(0, Screen.height - GameplayBottomInset, Screen.width, GameplayBottomInset),
                 new Color(.018f, .024f, .032f, 1f));
